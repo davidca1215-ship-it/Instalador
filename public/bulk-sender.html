@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evolution API - Panel Unificado y Envíos Masivos</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #090d16 0%, #15103c 100%);
+      --card-bg: rgba(30, 41, 59, 0.45);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      
+      --accent-blue: #38bdf8;
+      --accent-purple: #a855f7;
+      --accent-green: #34d399;
+      --accent-red: #f87171;
+      --accent-yellow: #facc15;
+      
+      --glow-blue: rgba(56, 189, 248, 0.15);
+      --glow-purple: rgba(168, 85, 247, 0.15);
+      
+      --transition-normal: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Layout Header */
+    header {
+      background: rgba(9, 13, 22, 0.7);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 99;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      color: white;
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
+    }
+
+    .logo-text h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #ffffff, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.15);
+      color: var(--accent-green);
+      padding: 0.4rem 0.85rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1600px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1.5rem 2rem 1.5rem;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 1200px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .left-column, .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 1.75rem;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      transition: var(--transition-normal);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 0.85rem;
+    }
+
+    .card-title span {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .card-title i {
+      color: var(--accent-blue);
+    }
+
+    /* Form Fields */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    input, textarea, select {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 0.8rem 0.95rem;
+      font-family: inherit;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+      transition: var(--transition-normal);
+      width: 100%;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px var(--glow-blue);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    /* Buttons */
+    .btn {
+      background: linear-gradient(135deg, var(--accent-blue) 0%, #0284c7 100%);
+      border: none;
+      color: white;
+      font-weight: 600;
+      border-radius: 12px;
+      padding: 0.8rem 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: var(--transition-normal);
+      font-size: 0.85rem;
+    }
+
+    .btn:hover {
+      opacity: 0.95;
+      transform: translateY(-1.5px);
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+      transform: translateY(-1.5px);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--accent-green) 0%, #059669 100%);
+    }
+
+    .btn-success:hover {
+      box-shadow: 0 4px 15px rgba(52, 211, 153, 0.4);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--accent-red) 0%, #dc2626 100%);
+    }
+
+    .btn-danger:hover {
+      box-shadow: 0 4px 15px rgba(248, 113, 113, 0.4);
+    }
+
+    .btn-sm {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.75rem;
+      border-radius: 8px;
+    }
+
+    /* Badges */
+    .badge {
+      padding: 0.25rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .badge-open {
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: var(--accent-green);
+    }
+
+    .badge-close {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      color: var(--accent-red);
+    }
+
+    .badge-connecting {
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.25);
+      color: var(--accent-yellow);
+      animation: pulse 1.5s infinite;
+    }
+
+    /* Instance Manager Layout */
+    .instances-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 0.75rem;
+      background: rgba(15, 23, 42, 0.3);
+    }
+
+    .instance-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid var(--card-border);
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      transition: var(--transition-normal);
+    }
+
+    .instance-row.selected {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.08);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.15);
+    }
+
+    .instance-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .instance-name-text {
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .instance-phone-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .instance-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Modals / Overlay */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: var(--transition-normal);
+    }
+
+    .overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      width: 90%;
+      max-width: 460px;
+      padding: 2.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      transform: scale(0.9);
+      transition: var(--transition-normal);
+    }
+
+    .overlay.active .modal {
+      transform: scale(1);
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .qr-container {
+      background: white;
+      padding: 1rem;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 250px;
+      height: 250px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      position: relative;
+    }
+
+    .qr-container img {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+    }
+
+    .qr-loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      color: #1e293b;
+    }
+
+    .spinner {
+      border: 4px solid rgba(56, 189, 248, 0.1);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border-left-color: var(--accent-blue);
+      animation: spin 1s linear infinite;
+    }
+
+    /* Contacts Table styles */
+    .contacts-table-wrapper {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.7rem 0.95rem;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--text-muted);
+      font-weight: 500;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .action-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition-normal);
+      font-size: 0.95rem;
+    }
+
+    .action-btn:hover {
+      color: var(--accent-red);
+    }
+
+    /* Live Preview Section */
+    .preview-box {
+      background: #efeae2;
+      border-radius: 16px;
+      padding: 0.85rem;
+      color: #111b21;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-height: 110px;
+      position: relative;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .preview-bubble {
+      background: #d9fdd3;
+      border-radius: 8px 8px 0 8px;
+      padding: 0.5rem;
+      max-width: 85%;
+      align-self: flex-end;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .preview-media-img {
+      width: 100%;
+      max-height: 160px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .preview-time {
+      font-size: 0.68rem;
+      color: #667781;
+      text-align: right;
+      margin-top: 0.15rem;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .stat-card {
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .stat-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    /* Progress bar */
+    .progress-bar-container {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 10px;
+      height: 8px;
+      width: 100%;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(to right, var(--accent-blue), var(--accent-purple));
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    /* Log Feed */
+    .log-feed {
+      background: #06090e;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1rem;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.78rem;
+      color: #34d399;
+      height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .log-line {
+      line-height: 1.3;
+      white-space: pre-wrap;
+    }
+
+    .log-info { color: #38bdf8; }
+    .log-success { color: #34d399; }
+    .log-warning { color: #facc15; }
+    .log-error { color: #f87171; }
+
+    .paste-area {
+      min-height: 60px;
+      font-family: inherit;
+    }
+
+    /* Secure Login View Overlay */
+    .login-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background: var(--bg-gradient);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition-normal);
+    }
+    
+    .login-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .login-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 3rem 2.5rem;
+      width: 95%;
+      max-width: 420px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      text-align: center;
+    }
+    
+    .login-logo {
+      background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      color: white;
+      margin: 0 auto 0.5rem auto;
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.4);
+    }
+    
+    .login-error {
+      color: var(--accent-red);
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      padding: 0.6rem;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .image-select-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .image-preview-thumbnail {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--card-border);
+      display: none;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.7; }
+      50% { opacity: 1; }
+      100% { opacity: 0.7; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Full Screen Secure Login Overlay -->
+  <div class="login-overlay" id="login-overlay">
+    <div class="login-card">
+      <div>
+        <div class="login-logo">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h2 style="font-weight: 700; font-size: 1.4rem; margin-top: 0.5rem;">Evolution API</h2>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Panel de Envíos Masivos</p>
+      </div>
+
+      <div class="login-error" id="login-error-msg">Credenciales incorrectas</div>
+
+      <div class="form-group" style="text-align: left;">
+        <label for="login-username">Usuario</label>
+        <input type="text" id="login-username" placeholder="Introduce tu usuario">
+      </div>
+
+      <div class="form-group" style="text-align: left;">
+        <label for="login-password">Contraseña</label>
+        <input type="password" id="login-password" placeholder="Introduce tu contraseña">
+      </div>
+
+      <button class="btn" id="login-submit-btn" style="margin-top: 0.5rem; width: 100%;">
+        <i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Dashboard App Layout -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">
+        <i class="fa-solid fa-paper-plane"></i>
+      </div>
+      <div class="logo-text">
+        <h1>Evolution API</h1>
+        <p>Centro de Control Unificado de WhatsApp</p>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        API en Línea (Puerto 8080)
+      </div>
+      <button class="btn btn-secondary btn-sm" id="logout-app-btn" style="padding: 0.4rem 0.75rem;">
+        <i class="fa-solid fa-right-from-bracket"></i> Salir
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Unified Account Manager & Delay Config -->
+    <div class="left-column">
+      
+      <!-- Card 1: WhatsApp Accounts / Instances -->
+      <div class="card">
+        <div class="card-title">
+          <span><i class="fa-solid fa-square-phone"></i> Cuentas de WhatsApp (Instancias)</span>
+          <button class="btn btn-secondary btn-sm" id="refresh-instances-btn"><i class="fa-solid fa-rotate"></i> Actualizar</button>
+        </div>
+
+        <!-- Create Instance Input Box -->
+        <div class="contacts-actions">
+          <input type="text" id="new-instance-name" placeholder="Nombre (Ej. Ventas, Personal)">
+          <button class="btn btn-success" id="create-instance-btn">
+            <i class="fa-solid fa-plus"></i> Crear y Vincular
+          </button>
+        </div>
+
+        <div class="instances-grid" id="instances-list">
+          <div style="text-align: center; color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem;">
+            Cargando cuentas vinculadas...
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Contacts Panel -->
+      <div class="card">
+        <div class="card-title">
+          <span><i class="fa-solid fa-users"></i> Contactos de Envío (Destinatarios)</span>
+        </div>
+        
+        <div class="contacts-actions">
+          <input type="text" id="contact-name" placeholder="Nombre completo">
+          <input type="text" id="contact-number" placeholder="Número (Ej. 5219999999999)">
+          <button class="btn" id="add-contact-btn"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        
+        <div class="form-group">
+          <label for="bulk-paste">O pega tu lista aquí (Formato: Nombre, Número - uno por línea)</label>
+          <textarea id="bulk-paste" class="paste-area" placeholder="Juan Pérez, 5219999999999&#10;María Gómez, 5218888888888"></textarea>
+          <button class="btn btn-secondary btn-sm" style="margin-top: 0.25rem; align-self: flex-start;" id="import-btn">
+            <i class="fa-solid fa-file-import"></i> Importar Lista
+          </button>
+        </div>
+
+        <div class="contacts-table-wrapper">
+          <table id="contacts-table">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Número</th>
+                <th style="width: 50px;">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Contacts row injected here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Message template, Live Preview & Live Status -->
+    <div class="right-column">
+      <div class="card">
+        <div class="card-title">
+          <span><i class="fa-solid fa-paper-plane"></i> Campaña Publicitaria</span>
+        </div>
+
+        <!-- Global API Settings (Hidden by default, expandable if needed) -->
+        <div style="display: none;">
+          <input type="password" id="api-key" value="429683C4C977415CAAFCCE10F7D57E11">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="delay-min">Retraso Mínimo (segundos)</label>
+            <input type="number" id="delay-min" value="10" min="2" max="120">
+          </div>
+          <div class="form-group">
+            <label for="delay-max">Retraso Máximo (segundos)</label>
+            <input type="number" id="delay-max" value="20" min="2" max="120">
+          </div>
+        </div>
+
+        <!-- Image attachment group -->
+        <div class="form-group">
+          <label for="image-file">Adjuntar Imagen Publicitaria (Opcional - JPEG, PNG)</label>
+          <div class="image-select-row">
+            <img src="" id="image-thumb" class="image-preview-thumbnail" alt="Miniatura">
+            <input type="file" id="image-file" accept="image/*" style="padding: 0.4rem 0.5rem; flex: 1;">
+            <button class="btn btn-secondary btn-sm" id="clear-image-btn" style="display: none; padding: 0.75rem;"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="message-template">Redacta tu mensaje publicitario (Usa {name} para personalizar)</label>
+          <textarea id="message-template" rows="4" placeholder="Escribe tu publicidad aquí..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Vista Previa del Mensaje (Primer Contacto)</label>
+          <div class="preview-box">
+            <div class="preview-bubble" id="preview-bubble-text">
+              <img src="" id="preview-img-element" class="preview-media-img" style="display: none;" alt="Media Preview">
+              <span id="preview-caption-text">Ingresa un mensaje para ver la vista previa...</span>
+              <div class="preview-time" id="preview-time-str">12:00 PM</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" style="border-bottom: 2px solid var(--accent-blue);">
+            <div class="stat-val" id="stat-total">0</div>
+            <div class="stat-lbl">Contactos</div>
+          </div>
+          <div class="stat-card" style="border-bottom: 2px solid var(--accent-green);">
+            <div class="stat-val" style="color: var(--accent-green);" id="stat-success">0</div>
+            <div class="stat-lbl">Enviados</div>
+          </div>
+          <div class="stat-card" style="border-bottom: 2px solid var(--accent-red);">
+            <div class="stat-val" style="color: var(--accent-red);" id="stat-fail">0</div>
+            <div class="stat-lbl">Fallidos</div>
+          </div>
+        </div>
+
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Bitácora de Envío en Vivo</label>
+          <div class="log-feed" id="log-feed">
+            <div class="log-line log-info">Cuentas cargadas. Esperando inicio de campaña...</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <button class="btn btn-danger" id="stop-btn" disabled><i class="fa-solid fa-stop"></i> Detener</button>
+          <button class="btn btn-success" id="start-btn"><i class="fa-solid fa-play"></i> Iniciar Envío</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Gorgeous QR Code Modal Overlay -->
+  <div class="overlay" id="qr-overlay">
+    <div class="modal">
+      <div class="modal-title" id="modal-title-text">Vincular cuenta de WhatsApp</div>
+      
+      <div class="qr-container" id="modal-qr-container">
+        <div class="qr-loader">
+          <div class="spinner"></div>
+          <p style="font-size: 0.8rem; font-weight: 500;">Generando código QR...</p>
+        </div>
+      </div>
+
+      <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
+        <p style="margin-bottom: 0.5rem;"><strong style="color: white;">Instrucciones:</strong></p>
+        <p>1. Abre WhatsApp en tu celular.</p>
+        <p>2. Ve a <strong>Dispositivos vinculados</strong> y selecciona <strong>Vincular dispositivo</strong>.</p>
+        <p>3. Escanea este código QR con la cámara de tu teléfono.</p>
+      </div>
+
+      <button class="btn btn-secondary btn-sm" id="close-modal-btn">Cerrar Ventana</button>
+    </div>
+  </div>
+
+  <script>
+    // Variables de estado principal
+    let contacts = [];
+    let instances = [];
+    let selectedInstanceName = '';
+    let isSending = false;
+    let stopRequested = false;
+    
+    // Almacén de la imagen adjunta en Base64
+    let attachedImageBase64 = null;
+    
+    // Polling interval para monitorear el estado del QR y la conexión de la instancia
+    let qrPollingInterval = null;
+
+    // Elementos de Autenticación
+    const loginOverlay = document.getElementById('login-overlay');
+    const loginSubmitBtn = document.getElementById('login-submit-btn');
+    const loginUsernameInput = document.getElementById('login-username');
+    const loginPasswordInput = document.getElementById('login-password');
+    const loginErrorMsg = document.getElementById('login-error-msg');
+    const logoutAppBtn = document.getElementById('logout-app-btn');
+
+    // Componentes del DOM del Dashboard
+    const startBtn = document.getElementById('start-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const contactsTable = document.getElementById('contacts-table').getElementsByTagName('tbody')[0];
+    const messageTemplateInput = document.getElementById('message-template');
+    const previewBubble = document.getElementById('preview-bubble-text');
+    const previewTimeStr = document.getElementById('preview-time-str');
+    const logFeed = document.getElementById('log-feed');
+    const progressFill = document.getElementById('progress-fill');
+    
+    const instancesList = document.getElementById('instances-list');
+    const newInstanceNameInput = document.getElementById('new-instance-name');
+    const createInstanceBtn = document.getElementById('create-instance-btn');
+    const refreshInstancesBtn = document.getElementById('refresh-instances-btn');
+
+    const qrOverlay = document.getElementById('qr-overlay');
+    const modalQrContainer = document.getElementById('modal-qr-container');
+    const modalTitleText = document.getElementById('modal-title-text');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+
+    const apiKeyInput = document.getElementById('api-key');
+
+    // Elementos de imágenes
+    const imageFileInput = document.getElementById('image-file');
+    const imageThumb = document.getElementById('image-thumb');
+    const clearImageBtn = document.getElementById('clear-image-btn');
+    const previewImgElement = document.getElementById('preview-img-element');
+    const previewCaptionText = document.getElementById('preview-caption-text');
+
+    // FUNCIONALIDAD DE LOGIN / SESIÓN
+    window.addEventListener('DOMContentLoaded', () => {
+      // Poner hora en la vista previa
+      updatePreviewTime();
+      setInterval(updatePreviewTime, 60000);
+
+      // Cargar plantilla por defecto
+      messageTemplateInput.value = `¡Hola {name}! 👋 Espero que te encuentres muy bien. Te escribimos de parte de Evolution API para presentarte nuestras novedades y ofertas exclusivas de la semana. ¡Que tengas un gran día! ✨`;
+
+      // Comprobar si el usuario ya está autenticado en la sesión actual
+      if (sessionStorage.getItem('isLoggedIn') === 'true') {
+        loginOverlay.classList.add('hidden');
+        initDashboard();
+      } else {
+        loginOverlay.classList.remove('hidden');
+      }
+    });
+
+    // Manejar el submit de login
+    loginSubmitBtn.addEventListener('click', handleLogin);
+    // Permitir presionar Enter en los inputs para loguearse
+    loginUsernameInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') handleLogin(); });
+    loginPasswordInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') handleLogin(); });
+
+    async function handleLogin() {
+      const username = loginUsernameInput.value.trim();
+      const password = loginPasswordInput.value.trim();
+
+      if (!username || !password) {
+        showLoginError('Por favor completa ambos campos.');
+        return;
+      }
+
+      loginSubmitBtn.disabled = true;
+      loginSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Iniciando...';
+      loginErrorMsg.style.display = 'none';
+
+      try {
+        const response = await fetch('/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          sessionStorage.setItem('isLoggedIn', 'true');
+          loginOverlay.classList.add('hidden');
+          initDashboard();
+        } else {
+          showLoginError(data.message || 'Credenciales inválidas.');
+        }
+      } catch (err) {
+        showLoginError('Error de red al conectar con el servidor.');
+      } finally {
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión';
+      }
+    }
+
+    function showLoginError(msg) {
+      loginErrorMsg.textContent = msg;
+      loginErrorMsg.style.display = 'block';
+    }
+
+    // Cerrar sesión en la aplicación
+    logoutAppBtn.addEventListener('click', () => {
+      sessionStorage.removeItem('isLoggedIn');
+      window.location.reload();
+    });
+
+    // INICIALIZACIÓN DEL DASHBOARD UNA VEZ LOGUEADO
+    function saveContactsToLocalStorage() {
+      localStorage.setItem('evolution_contacts', JSON.stringify(contacts));
+    }
+
+    async function initDashboard() {
+      // Cargar instancias al arrancar
+      await fetchAllInstances();
+
+      // Intentar cargar contactos guardados localmente
+      const localSaved = localStorage.getItem('evolution_contacts');
+      if (localSaved) {
+        try {
+          contacts = JSON.parse(localSaved);
+          renderContacts();
+          updateStats();
+          updatePreview();
+          addLog('Contactos cargados desde el almacenamiento local.', 'info');
+          return;
+        } catch (e) {
+          console.error('Error al parsear contactos de localStorage:', e);
+        }
+      }
+
+      // Cargar contactos iniciales desde el backend si no hay locales
+      try {
+        const res = await fetch('/contacts.json');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            contacts = data;
+            saveContactsToLocalStorage();
+            renderContacts();
+            updateStats();
+            updatePreview();
+          }
+        }
+      } catch (err) {
+        addLog('No se pudieron precargar contactos desde contacts.json.', 'warning');
+      }
+    }
+
+    // MANEJAR SELECCIÓN DE IMAGEN
+    imageFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        alert('Por favor selecciona únicamente un archivo de imagen (JPEG, PNG).');
+        imageFileInput.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        attachedImageBase64 = event.target.result;
+        
+        // Mostrar miniaturas de previsualización
+        imageThumb.src = attachedImageBase64;
+        imageThumb.style.display = 'block';
+        clearImageBtn.style.display = 'block';
+
+        // Mostrar en la vista previa del mockup de WhatsApp
+        previewImgElement.src = attachedImageBase64;
+        previewImgElement.style.display = 'block';
+
+        addLog(`Imagen publicitaria cargada con éxito.`, 'info');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // LIMPIAR IMAGEN SELECCIONADA
+    clearImageBtn.addEventListener('click', () => {
+      attachedImageBase64 = null;
+      imageFileInput.value = '';
+      imageThumb.src = '';
+      imageThumb.style.display = 'none';
+      clearImageBtn.style.display = 'none';
+
+      previewImgElement.src = '';
+      previewImgElement.style.display = 'none';
+      
+      addLog('Imagen publicitaria removida.', 'info');
+    });
+
+    // Actualizar hora de la vista previa
+    function updatePreviewTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      hours = hours ? hours : 12; 
+      previewTimeStr.textContent = `${hours}:${minutes} ${ampm}`;
+    }
+
+    // Agregar logs a la consola de la UI
+    function addLog(text, type = 'info') {
+      const line = document.createElement('div');
+      line.className = `log-line log-${type}`;
+      line.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+      logFeed.appendChild(line);
+      logFeed.scrollTop = logFeed.scrollHeight;
+    }
+
+    // OBTENER TODAS LAS INSTANCIAS (CUENTAS)
+    async function fetchAllInstances() {
+      const apiKey = apiKeyInput.value.trim();
+      try {
+        const response = await fetch('/instance/fetchInstances', {
+          method: 'GET',
+          headers: {
+            'apikey': apiKey
+          }
+        });
+
+        if (response.ok) {
+          instances = await response.json();
+          renderInstancesList();
+        } else {
+          addLog('Error al cargar la lista de cuentas de WhatsApp.', 'error');
+        }
+      } catch (err) {
+        addLog(`Error al conectar con la API de cuentas: ${err.message}`, 'error');
+      }
+    }
+
+    // RENDERIZAR LA LISTA DE INSTANCIAS EN LA UI
+    function renderInstancesList() {
+      instancesList.innerHTML = '';
+
+      if (instances.length === 0) {
+        instancesList.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem;">No tienes ninguna cuenta creada. Crea una arriba para empezar.</div>`;
+        selectedInstanceName = '';
+        return;
+      }
+
+      instances.forEach(inst => {
+        const isSelected = inst.name === selectedInstanceName;
+        
+        // Determinar badge según status
+        let statusBadgeText = 'Desconectado';
+        let badgeClass = 'badge-close';
+        if (inst.connectionStatus === 'open') {
+          statusBadgeText = 'Conectado';
+          badgeClass = 'badge-open';
+        } else if (inst.connectionStatus === 'connecting') {
+          statusBadgeText = 'Conectando';
+          badgeClass = 'badge-connecting';
+        }
+
+        const row = document.createElement('div');
+        row.className = `instance-row ${isSelected ? 'selected' : ''}`;
+        
+        row.innerHTML = `
+          <div class="instance-info" onclick="selectInstance('${inst.name}')">
+            <div class="instance-name-text">
+              <i class="fa-brands fa-whatsapp" style="color: var(--accent-green);"></i> ${inst.name}
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.25rem;">
+              <span class="badge ${badgeClass}">${statusBadgeText}</span>
+              ${inst.number ? `<span class="instance-phone-text">${inst.number}</span>` : ''}
+            </div>
+          </div>
+          <div class="instance-actions">
+            ${inst.connectionStatus !== 'open' ? 
+              `<button class="btn btn-sm" onclick="connectInstance('${inst.name}')"><i class="fa-solid fa-qrcode"></i> Vincular QR</button>` : 
+              `<button class="btn btn-secondary btn-sm" onclick="logoutInstance('${inst.name}')"><i class="fa-solid fa-right-from-bracket"></i> Desconectar</button>`
+            }
+            <button class="btn btn-danger btn-sm" style="padding: 0.45rem 0.65rem;" onclick="deleteInstance('${inst.name}')">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        `;
+        
+        instancesList.appendChild(row);
+      });
+
+      // Si hay instancias y ninguna está seleccionada, seleccionamos la primera por defecto
+      if (instances.length > 0 && !selectedInstanceName) {
+        selectInstance(instances[0].name);
+      }
+    }
+
+    // SELECCIONAR INSTANCIA ACTIVA
+    window.selectInstance = function(name) {
+      if (isSending) return;
+      selectedInstanceName = name;
+      renderInstancesList();
+      addLog(`Cuenta seleccionada para envíos: "${name}"`, 'info');
+    };
+
+    // REFRESCAR LISTA DE INSTANCIAS MANUALMENTE
+    refreshInstancesBtn.addEventListener('click', async () => {
+      await fetchAllInstances();
+      addLog('Lista de cuentas de WhatsApp actualizada.', 'info');
+    });
+
+    // CREAR NUEVA INSTANCIA (NUEVA CUENTA)
+    createInstanceBtn.addEventListener('click', async () => {
+      const instanceName = newInstanceNameInput.value.trim().replace(/\s/g, '');
+      const apiKey = apiKeyInput.value.trim();
+
+      if (!instanceName) {
+        alert('Ingresa un nombre para tu nueva cuenta (sin espacios).');
+        return;
+      }
+
+      createInstanceBtn.disabled = true;
+      addLog(`Creando nueva cuenta de WhatsApp: "${instanceName}"...`, 'info');
+
+      try {
+        const response = await fetch('/instance/create', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': apiKey
+          },
+          body: JSON.stringify({
+            instanceName: instanceName
+          })
+        });
+
+        const resData = await response.json();
+
+        if (response.ok || response.status === 201) {
+          addLog(`¡Cuenta "${instanceName}" creada con éxito! Iniciando vinculación de código QR...`, 'success');
+          newInstanceNameInput.value = '';
+          selectedInstanceName = instanceName;
+          await fetchAllInstances();
+          
+          connectInstance(instanceName);
+        } else {
+          addLog(`Error al crear la cuenta: ${resData.message || 'Error del servidor'}`, 'error');
+          alert(`Error al crear cuenta: ${resData.message || 'Nombre de cuenta duplicado o inválido'}`);
+        }
+      } catch (err) {
+        addLog(`Error al crear la cuenta: ${err.message}`, 'error');
+      } finally {
+        createInstanceBtn.disabled = false;
+      }
+    });
+
+    // INICIAR CONEXIÓN Y OBTENER QR
+    window.connectInstance = async function(name) {
+      const apiKey = apiKeyInput.value.trim();
+      modalTitleText.textContent = `Vincular QR - Cuenta "${name}"`;
+      showModal(true);
+
+      modalQrContainer.innerHTML = `
+        <div class="qr-loader">
+          <div class="spinner"></div>
+          <p style="font-size: 0.8rem; font-weight: 500;">Generando código QR...</p>
+        </div>
+      `;
+
+      addLog(`Solicitando conexión para "${name}"...`, 'info');
+
+      try {
+        const response = await fetch(`/instance/connect/${name}`, {
+          method: 'GET',
+          headers: {
+            'apikey': apiKey
+          }
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.base64) {
+          modalQrContainer.innerHTML = `<img src="${data.base64}" alt="Código QR de WhatsApp">`;
+          addLog(`Código QR recibido para "${name}". Esperando escaneo telefónico...`, 'info');
+
+          startQrPolling(name);
+        } else {
+          addLog(`La cuenta "${name}" está intentando conectar. Consultando código...`, 'info');
+          startQrPolling(name);
+        }
+      } catch (err) {
+        addLog(`Error al conectar la cuenta: ${err.message}`, 'error');
+      }
+    };
+
+    // MONITOREAR EL ESTADO DEL CÓDIGO QR Y LA CONEXIÓN
+    function startQrPolling(name) {
+      if (qrPollingInterval) clearInterval(qrPollingInterval);
+
+      const apiKey = apiKeyInput.value.trim();
+
+      qrPollingInterval = setInterval(async () => {
+        try {
+          const response = await fetch(`/instance/connect/${name}`, {
+            method: 'GET',
+            headers: {
+              'apikey': apiKey
+            }
+          });
+
+          const data = await response.json();
+
+          if (data.status === 'open' || data.state === 'open') {
+            clearInterval(qrPollingInterval);
+            addLog(`¡WhatsApp conectado exitosamente en la cuenta "${name}"! 🎉`, 'success');
+            modalQrContainer.innerHTML = `
+              <div style="color: var(--accent-green); text-align: center; display: flex; flex-direction: column; gap: 0.75rem; align-items: center;">
+                <i class="fa-solid fa-circle-check" style="font-size: 3.5rem;"></i>
+                <p style="font-weight: 600; font-size: 1.1rem; color: #1e293b;">¡Dispositivo Vinculado!</p>
+              </div>
+            `;
+            setTimeout(() => {
+              showModal(false);
+            }, 2500);
+
+            await fetchAllInstances();
+            return;
+          }
+
+          if (data.base64) {
+            modalQrContainer.innerHTML = `<img src="${data.base64}" alt="Código QR de WhatsApp">`;
+          }
+        } catch (err) {
+          console.error('Error polling QR:', err);
+        }
+      }, 3000);
+    }
+
+    // DESCONECTAR / CERRAR SESIÓN DE LA CUENTA
+    window.logoutInstance = async function(name) {
+      if (!confirm(`¿Estás seguro de que deseas desconectar WhatsApp de la cuenta "${name}"?`)) return;
+      
+      const apiKey = apiKeyInput.value.trim();
+      addLog(`Cerrando sesión de WhatsApp en la cuenta "${name}"...`, 'info');
+
+      try {
+        const response = await fetch(`/instance/logout/${name}`, {
+          method: 'DELETE',
+          headers: {
+            'apikey': apiKey
+          }
+        });
+
+        const resData = await response.json();
+
+        if (response.ok) {
+          addLog(`Sesión cerrada exitosamente en "${name}".`, 'success');
+          await fetchAllInstances();
+        } else {
+          addLog(`Error al cerrar sesión: ${resData.message || 'Error del servidor'}`, 'error');
+        }
+      } catch (err) {
+        addLog(`Error al desconectar: ${err.message}`, 'error');
+      }
+    };
+
+    // ELIMINAR INSTANCIA COMPLETAMENTE
+    window.deleteInstance = async function(name) {
+      if (!confirm(`⚠️ ¿Estás completamente seguro de eliminar la cuenta "${name}"?\nEsta acción es irreversible y borrará los datos del sistema.`)) return;
+
+      const apiKey = apiKeyInput.value.trim();
+      addLog(`Eliminando la cuenta "${name}" del sistema...`, 'info');
+
+      try {
+        const response = await fetch(`/instance/delete/${name}`, {
+          method: 'DELETE',
+          headers: {
+            'apikey': apiKey
+          }
+        });
+
+        const resData = await response.json();
+
+        if (response.ok) {
+          addLog(`Cuenta "${name}" eliminada del sistema.`, 'success');
+          if (selectedInstanceName === name) selectedInstanceName = '';
+          await fetchAllInstances();
+        } else {
+          addLog(`Error al eliminar la cuenta: ${resData.message || 'Error del servidor'}`, 'error');
+          alert(`No se pudo eliminar la cuenta: ${resData.message || 'La cuenta debe estar desconectada antes de eliminarse'}`);
+        }
+      } catch (err) {
+        addLog(`Error al eliminar cuenta: ${err.message}`, 'error');
+      }
+    };
+
+    // Mostrar/Ocultar Modal
+    function showModal(show) {
+      if (show) {
+        qrOverlay.classList.add('active');
+      } else {
+        qrOverlay.classList.remove('active');
+        if (qrPollingInterval) {
+          clearInterval(qrPollingInterval);
+          qrPollingInterval = null;
+        }
+      }
+    }
+
+    closeModalBtn.addEventListener('click', () => {
+      showModal(false);
+    });
+
+    // RENDERIZAR TABLA DE CONTACTOS
+    function renderContacts() {
+      contactsTable.innerHTML = '';
+      contacts.forEach((c, idx) => {
+        const row = contactsTable.insertRow();
+        
+        const cellName = row.insertCell(0);
+        cellName.textContent = c.name;
+        
+        const cellNumber = row.insertCell(1);
+        cellNumber.textContent = c.number;
+        
+        const cellAction = row.insertCell(2);
+        cellAction.className = 'actions-cell';
+        
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'action-btn';
+        deleteBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+        deleteBtn.onclick = () => {
+          if (isSending) return;
+          contacts.splice(idx, 1);
+          saveContactsToLocalStorage();
+          renderContacts();
+          updateStats();
+          updatePreview();
+        };
+        cellAction.appendChild(deleteBtn);
+      });
+    }
+
+    // Actualizar estadísticas de la UI
+    function updateStats() {
+      document.getElementById('stat-total').textContent = contacts.length;
+    }
+
+    // Vista previa del mensaje dinámico
+    function updatePreview() {
+      const template = messageTemplateInput.value;
+      if (!template && !attachedImageBase64) {
+        previewCaptionText.textContent = 'Ingresa un mensaje para ver la vista previa...';
+        return;
+      }
+      
+      const firstName = contacts.length > 0 ? contacts[0].name : "Juan Pérez";
+      const customized = template.replace(/{name}/g, firstName);
+      
+      // Mostrar u ocultar texto en el mockup
+      previewCaptionText.textContent = customized;
+      updatePreviewTime();
+    }
+
+    messageTemplateInput.addEventListener('input', updatePreview);
+
+    // Agregar contacto individual
+    document.getElementById('add-contact-btn').addEventListener('click', () => {
+      if (isSending) return;
+      const nameInput = document.getElementById('contact-name');
+      const numberInput = document.getElementById('contact-number');
+      const name = nameInput.value.trim();
+      const number = numberInput.value.trim().replace(/\D/g, ''); 
+
+      if (!name || !number) {
+        alert('Por favor introduce un nombre y número telefónico válido.');
+        return;
+      }
+
+      contacts.push({ name, number });
+      saveContactsToLocalStorage();
+      nameInput.value = '';
+      numberInput.value = '';
+      
+      renderContacts();
+      updateStats();
+      updatePreview();
+      addLog(`Contacto agregado: ${name} (${number})`, 'info');
+    });
+
+    // Importar contactos en bloque
+    document.getElementById('import-btn').addEventListener('click', () => {
+      if (isSending) return;
+      const pasteArea = document.getElementById('bulk-paste');
+      const text = pasteArea.value.trim();
+
+      if (!text) {
+        alert('Copia y pega contactos en el cuadro de texto.');
+        return;
+      }
+
+      const lines = text.split('\n');
+      let count = 0;
+
+      lines.forEach(line => {
+        line = line.trim();
+        if (!line) return;
+
+        let parts = [];
+        if (line.includes(',')) {
+          parts = line.split(',');
+        } else if (line.includes(';')) {
+          parts = line.split(';');
+        } else if (line.includes('\t')) {
+          parts = line.split('\t');
+        } else if (line.includes('|')) {
+          parts = line.split('|');
+        }
+
+        if (parts.length >= 2) {
+          const name = parts[0].trim();
+          const number = parts[1].trim().replace(/\D/g, ''); 
+          if (name && number) {
+            contacts.push({ name, number });
+            count++;
+          }
+        } else {
+          // Si no hay separador, asumimos que toda la línea es el número de teléfono
+          const number = line.replace(/\D/g, '');
+          if (number && number.length >= 8) {
+            contacts.push({ name: `Contacto ${number.slice(-4)}`, number });
+            count++;
+          }
+        }
+      });
+
+      saveContactsToLocalStorage();
+      pasteArea.value = '';
+      renderContacts();
+      updateStats();
+      updatePreview();
+      addLog(`Se importaron con éxito ${count} contactos a la lista.`, 'success');
+    });
+
+    // INICIAR CAMPAÑA DE ENVIOS (ADMITE TEXTO E IMÁGENES)
+    startBtn.addEventListener('click', async () => {
+      if (!selectedInstanceName) {
+        alert('Por favor crea o selecciona una cuenta de WhatsApp activa en el menú de la izquierda.');
+        return;
+      }
+
+      const activeInstance = instances.find(inst => inst.name === selectedInstanceName);
+      if (!activeInstance || activeInstance.connectionStatus !== 'open') {
+        alert(`La cuenta "${selectedInstanceName}" no está conectada. Vincula el código QR de WhatsApp antes de enviar.`);
+        return;
+      }
+
+      if (contacts.length === 0) {
+        alert('Agrega destinatarios en la lista de contactos para poder realizar el envío.');
+        return;
+      }
+
+      const template = messageTemplateInput.value.trim();
+      if (!template && !attachedImageBase64) {
+        alert('Debes escribir un mensaje o adjuntar una imagen para iniciar el envío.');
+        return;
+      }
+
+      const apiKey = apiKeyInput.value.trim();
+      const delayMin = parseInt(document.getElementById('delay-min').value) || 10;
+      const delayMax = parseInt(document.getElementById('delay-max').value) || 20;
+
+      // Iniciar estado de envíos
+      isSending = true;
+      stopRequested = false;
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      disableInputs(true);
+
+      document.getElementById('stat-success').textContent = '0';
+      document.getElementById('stat-fail').textContent = '0';
+      progressFill.style.width = '0%';
+      
+      logFeed.innerHTML = '';
+      addLog(`🚀 Iniciando campaña de envío masivo para ${contacts.length} contactos...`, 'info');
+      addLog(`⚙️ Cuenta de origen: "${selectedInstanceName}"`, 'info');
+      if (attachedImageBase64) {
+        addLog(`🖼️ Tipo de envío: Multimedia (Imagen con texto).`, 'info');
+      } else {
+        addLog(`💬 Tipo de envío: Mensaje de Texto simple.`, 'info');
+      }
+      addLog(`⏱️ Delays configurados: ${delayMin} - ${delayMax} segundos entre contactos.`, 'info');
+
+      let successCount = 0;
+      let failCount = 0;
+
+      for (let i = 0; i < contacts.length; i++) {
+        if (stopRequested) {
+          addLog('🛑 Campaña de envíos masivos cancelada por el usuario.', 'warning');
+          break;
+        }
+
+        const contact = contacts[i];
+        const personalizedMsg = template.replace(/{name}/g, contact.name);
+
+        addLog(`[${i + 1}/${contacts.length}] Enviando a ${contact.name} (${contact.number})...`, 'info');
+
+        try {
+          let response;
+          
+          if (attachedImageBase64) {
+            const cleanBase64 = attachedImageBase64.includes(',') ? attachedImageBase64.split(',')[1] : attachedImageBase64;
+            response = await fetch(`/message/sendMedia/${selectedInstanceName}`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'apikey': apiKey
+              },
+              body: JSON.stringify({
+                number: contact.number,
+                mediatype: 'image',
+                media: cleanBase64,
+                caption: personalizedMsg,
+                delay: 1200
+              })
+            });
+          } else {
+            // ENVÍO DE TEXTO SIMPLE (sendText)
+            response = await fetch(`/message/sendText/${selectedInstanceName}`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'apikey': apiKey
+              },
+              body: JSON.stringify({
+                number: contact.number,
+                text: personalizedMsg,
+                delay: 1200
+              })
+            });
+          }
+
+          const resData = await response.json();
+
+          if (response.ok) {
+            addLog(`✅ Enviado exitosamente a ${contact.name}.`, 'success');
+            successCount++;
+            document.getElementById('stat-success').textContent = successCount;
+          } else {
+            addLog(`❌ Error al enviar a ${contact.name}: ${resData.message || response.statusText}`, 'error');
+            failCount++;
+            document.getElementById('stat-fail').textContent = failCount;
+          }
+        } catch (err) {
+          addLog(`❌ Error de red al enviar a ${contact.name}: ${err.message}`, 'error');
+          failCount++;
+          document.getElementById('stat-fail').textContent = failCount;
+        }
+
+        // Barra de progreso
+        const progressPercentage = ((i + 1) / contacts.length) * 100;
+        progressFill.style.width = `${progressPercentage}%`;
+
+        // Retraso aleatorio de seguridad
+        if (i < contacts.length - 1 && !stopRequested) {
+          const waitTime = Math.floor(Math.random() * (delayMax - delayMin + 1) + delayMin) * 1000;
+          addLog(`⏳ Cooldown: Esperando ${(waitTime / 1000).toFixed(0)} segundos para proteger la línea...`, 'info');
+          await new Promise(resolve => setTimeout(resolve, waitTime));
+        }
+      }
+
+      // Campaña completada
+      isSending = false;
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      disableInputs(false);
+      addLog(`🏁 Campaña masiva finalizada. Exitosos: ${successCount}, Fallidos: ${failCount}.`, 'success');
+      
+      await fetchAllInstances();
+    });
+
+    // DETENER CAMPAÑA
+    stopBtn.addEventListener('click', () => {
+      stopRequested = true;
+      stopBtn.disabled = true;
+      addLog('⏳ Deteniendo campaña. Espera a que termine el envío en curso...', 'warning');
+    });
+
+    // Deshabilitar entradas durante el envío
+    function disableInputs(disabled) {
+      document.getElementById('delay-min').disabled = disabled;
+      document.getElementById('delay-max').disabled = disabled;
+      document.getElementById('contact-name').disabled = disabled;
+      document.getElementById('contact-number').disabled = disabled;
+      document.getElementById('add-contact-btn').disabled = disabled;
+      document.getElementById('bulk-paste').disabled = disabled;
+      document.getElementById('import-btn').disabled = disabled;
+      messageTemplateInput.disabled = disabled;
+      createInstanceBtn.disabled = disabled;
+      refreshInstancesBtn.disabled = disabled;
+      newInstanceNameInput.disabled = disabled;
+      imageFileInput.disabled = disabled;
+      clearImageBtn.disabled = disabled;
+    }
+  </script>
+</body>
+</html>
